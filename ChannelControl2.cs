@@ -11,10 +11,10 @@ using System.Windows.Forms;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfUis;
 
-
+// old - useful???
 // - UserRenderer
 //     - Used to add UI or graphics to a customized `ChannelControl`.
-
+//
 // Options:  def=volume/level/info/Solo/Mute   all=meter(s)/fx/pan
 //     public bool ShowSoloMute { get; set; } = false;
 //     public bool ShowPan { get; set; } = false;
@@ -36,97 +36,46 @@ namespace Ephemera.MidiLib
     [DesignTimeVisible(true)]
     public partial class ChannelControl2 : UserControl
     {
-
-        #region Fields --- original
-        ChannelState _state = ChannelState.Normal;
-        const int PAD = 4;
-        const int SIZE = 42;
-
-        // optional:
-        // readonly Pan panChannel = new();
-
-        // backing:
-        //UserRenderer? _userRenderer = null;
-        Color _selectedColor = Color.Red;
-        /// <summary>Control is selected</summary>
-        bool _selected = false;
-        #endregion
-
         #region Fields
         /// <summary>Initial bg color.</summary>
         Color _bgColor;
 
+        /// <summary>Control is selected</summary>
+        bool _selected = false;
 
-        // // The UI controls.
-        // readonly Container components = new();
-        // readonly Label lblInfo = new();
-        // readonly Slider sldVolume = new();
-        // readonly Label lblSolo = new();
-        // readonly Label lblMute = new();
-        // readonly Pan panChannel = new();
-        // ToolTip toolTip = new();
+        // ChannelState _state = ChannelState.Normal;
+
+        // backing:
+        //UserRenderer? _userRenderer = null;
+
+        Color _selectedColor = Color.Red;
+
+        /// <summary>Control is selected</summary>
+        bool _selected = false;
         #endregion
 
         #region Properties
-        ///// <summary>My channel.</summary>
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        //[EditorBrowsable(EditorBrowsableState.Never)]
-        //public OutputChannel BoundChannel { get; set; }
-
         ///// <summary>Display options.</summary>
         //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         //[EditorBrowsable(EditorBrowsableState.Never)]
         //public DisplayOptions Options { get; set; } = DisplayOptions.All;
 
-        ///// <summary>Drawing the active elements of a control.</summary>
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        //[EditorBrowsable(EditorBrowsableState.Never)]
-        //public Color DrawColor
-        //{
-        //    get { return sldVolume.DrawColor; }
-        //    set { sldVolume.DrawColor = value;
-        //          panChannel.DrawColor = value;
-        //        }
-        //}
+        /// <summary>For muting/soloing.</summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public ChannelState State
+        {
+           get { return _state; }
+           set { _state = value; UpdateUi(); }
+        }
 
-        ///// <summary>Drawing the control when selected.</summary>
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        //[EditorBrowsable(EditorBrowsableState.Never)]
-        //public Color SelectedColor
-        //{
-        //    get { return _selectedColor; }
-        //    set { _selectedColor = value; }
-        //}
+        /// <summary>User selection.</summary>
+        public bool Selected
+        {
+           get { return _selected; }
+           private set { _selected = value; lblInfo.BackColor = _selected ? SelectedColor : BackColor; }
+        }
 
-        ///// <summary>For muting/soloing.</summary>
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        //[EditorBrowsable(EditorBrowsableState.Never)]
-        //public ChannelState State
-        //{
-        //    get { return _state; }
-        //    set { _state = value; UpdateUi(); }
-        //}
-
-        ///// <summary>Current volume.</summary>
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        //[EditorBrowsable(EditorBrowsableState.Never)]
-        //public double Volume
-        //{
-        //    get { return sldVolume.Value; }
-        //    set { sldVolume.Value = value; }
-        //}
-
-        ///// <summary>User selection.</summary>
-        //public bool Selected
-        //{
-        //    get { return _selected; }
-        //    private set { _selected = value; lblInfo.BackColor = _selected ? SelectedColor : BackColor; }
-        //}
-        #endregion
-
-
-
-        #region Properties
         /// <summary>Main info for user.</summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [EditorBrowsable(EditorBrowsableState.Never)]
@@ -259,6 +208,31 @@ namespace Ephemera.MidiLib
             //sldVolume.Value = BoundChannel.Volume;
             //UpdateUi();
 
+
+            // Volume slider.
+            sldVolume.Minimum = 0.0;
+            sldVolume.Maximum = MidiLibDefs.MAX_VOLUME;
+            sldVolume.Resolution = MidiLibDefs.RES_VOLUME;
+            sldVolume.Label = "volume";
+            sldVolume.ValueChanged += SldVolume_ValueChanged;
+
+            //if (Options.HasFlag(DisplayOptions.SoloMute))
+            {
+                // Solo/mute checkboxes.
+                lblSolo.Text = "S";
+                lblSolo.Click += SoloMute_Click;
+
+                lblMute.Text = "M";
+                lblMute.Click += SoloMute_Click;
+            }
+
+            // Info textbox.
+            lblInfo.AutoEllipsis = true;
+            lblInfo.Click += ChannelInfo_Click;
+
+            // Finalize the control.
+            toolTip.InitialDelay = 100;
+
             base.OnLoad(e);
         }
 
@@ -362,11 +336,11 @@ namespace Ephemera.MidiLib
 
             base.OnMouseClick(e);
         }
+
         // protected override void OnMouseEnter(EventArgs e)
         // protected override void OnMouseLeave(EventArgs e)
         // protected override void OnMouseDown(MouseEventArgs e)
         // protected override void OnMouseUp(MouseEventArgs e)
-
 
         #endregion
 
