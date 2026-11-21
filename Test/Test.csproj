@@ -24,10 +24,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Compile Remove="xxx.cs" />
-    </ItemGroup>
-
-    <ItemGroup>
         <PackageReference Include="NAudio" Version="3.1.0" />
     </ItemGroup>
 

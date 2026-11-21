@@ -76,7 +76,7 @@ namespace Ephemera.MidiLib.Test
             timeBar.DrawColor = _settings.DrawColor;
             timeBar.SelectedColor = _settings.SelectedColor;
             timeBar.Snap = SnapType.Beat;
-            timeBar.StateChange += (sender, e) => { Tell(INFO, $">>> TimeBar event. {timeBar.Current}"); };
+            timeBar.TimeChange += (_, __) => { Tell(INFO, $">>> TimeBar event. {timeBar.Current}"); };
 
             // UI handlers.
             btnKillMidi.Click += (_, __) => { MM.KillAll(); };
