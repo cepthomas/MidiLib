@@ -23,12 +23,6 @@ namespace Ephemera.MidiLib
     public partial class ChannelControl : UserControl
     {
         #region Fields
-        /// <summary>Initial bg color.</summary>
-        Color _bgColor;
-
-        /// <summary>Control is selected</summary>
-        bool _selected = false;
-
         // The UI controls.
         readonly Container components = new();
         readonly Label lblInfo = new();
@@ -109,14 +103,15 @@ namespace Ephemera.MidiLib
             set { sldVolume.Value = value; }
         }
 
-        /// <summary>User selection.</summary>
+        /// <summary>Control is selected</summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [Browsable(false)]
         public bool Selected
         {
             get { return _selected; }
-            set { _selected = value; BackColor = _selected ? SelectedColor : _bgColor;  }
+            set { _selected = value; BackColor = _selected ? SelectedColor : BackColor;  }
         }
+        bool _selected = false;
         #endregion
 
         #region Lifecycle
@@ -135,8 +130,6 @@ namespace Ephemera.MidiLib
         protected override void OnLoad(EventArgs e)
         {
             SuspendLayout();
-
-            _bgColor = BackColor;
 
             // Create the controls per the config.
             const int HT1 = 24; // first row
@@ -228,13 +221,13 @@ namespace Ephemera.MidiLib
                 if (lblSolo.BackColor == DrawColor) // on
                 {
                     State = ChannelState.Normal;
-                    lblSolo.BackColor = _bgColor;
+                    lblSolo.BackColor = BackColor;
                 }
                 else // off
                 {
                     State = ChannelState.Solo;
                     lblSolo.BackColor = DrawColor;
-                    lblMute.BackColor = _bgColor;
+                    lblMute.BackColor = BackColor;
                 }
             }
             else if (lbl == lblMute)
@@ -242,13 +235,13 @@ namespace Ephemera.MidiLib
                 if (lblMute.BackColor == DrawColor) // on
                 {
                     State = ChannelState.Normal;
-                    lblMute.BackColor = _bgColor;
+                    lblMute.BackColor = BackColor;
                 }
                 else // off
                 {
                     State = ChannelState.Mute;
                     lblMute.BackColor = DrawColor;
-                    lblSolo.BackColor = _bgColor;
+                    lblSolo.BackColor = BackColor;
                 }
             }
             else
