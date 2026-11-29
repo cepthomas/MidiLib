@@ -79,9 +79,11 @@ namespace Ephemera.MidiLib
         /// <param name="evt"></param>
         public void Send(BaseEvent evt)
         {
-            if ((evt is NoteOn && !EnableSound) ||
+            // TODO use patterns
+            if ((evt is null) ||
+                (evt is NoteOn && !EnableSound) ||
                 (evt is NoteOff && !EnableSound) ||
-                 evt is Function)
+                (evt is Function))
             {
                 // ignore
             }

@@ -88,7 +88,7 @@ namespace Ephemera.MidiLib
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        void ChannelControl_SelectionChange(object? sender, ChannelControl.SelectionChangeEventArgs e)
+        void ChannelControl_SelectChange(object? sender, ChannelControl.SelectChangeEventArgs e)
         {
             //var cc = sender as ChannelControl;
             //var _ = GetMidiOutput(cc!) ?? throw new MidiLibException($"Invalid midiChannel");
@@ -295,7 +295,7 @@ namespace Ephemera.MidiLib
                     }
 
                     ctrl.StateChange += ChannelControl_StateChange;
-                    ctrl.SelectionChange += ChannelControl_SelectionChange;
+                    ctrl.SelectChange += ChannelControl_SelectChange;
                     _midiOutputs[i] = (mout, ctrl);
                     return;
                 }

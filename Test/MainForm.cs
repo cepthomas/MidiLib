@@ -455,7 +455,7 @@ namespace Ephemera.MidiLib.Test
         /// <param name="e"></param>
         void ChannelControl_InfoClick(object? sender, ChannelControl.InfoClickEventArgs e)
         {
-            throw new NotImplementedException();
+            Tell(INFO, $"Info click from {sender}");
         }
         #endregion
 

@@ -350,4 +350,5 @@ MigrationBackup/
 .ionide/
 /Test/work
 /Test/Properties/launchSettings.json
-/Test/out
+/Test/midi_defs.*
+/Test/test.txt

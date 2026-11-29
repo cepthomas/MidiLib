@@ -31,6 +31,7 @@ namespace Ephemera.MidiLib
         readonly Label lblMute = new();
         readonly Pan panChannel = new();
         ToolTip toolTip = new();
+        readonly Color _bgo = DefaultBackColor;
         #endregion
 
         #region Events
@@ -39,8 +40,8 @@ namespace Ephemera.MidiLib
         public event EventHandler<StateChangeEventArgs>? StateChange;
 
         /// <summary>Notify host of UI changes.</summary>
-        public class SelectionChangeEventArgs : EventArgs { public bool MultiSelect { get; set; } = false; }
-        public event EventHandler<SelectionChangeEventArgs>? SelectionChange;
+        public class SelectChangeEventArgs : EventArgs { public bool MultiSelect { get; set; } = false; }
+        public event EventHandler<SelectChangeEventArgs>? SelectChange;
 
         /// <summary>Notify host of UI changes.</summary>
         public class InfoClickEventArgs : EventArgs { }
@@ -67,7 +68,7 @@ namespace Ephemera.MidiLib
         }
 
         /// <summary>Drawing the active elements of a control.</summary>
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [EditorBrowsable(EditorBrowsableState.Never)]
         public Color DrawColor
         {
@@ -83,7 +84,7 @@ namespace Ephemera.MidiLib
         }
 
         /// <summary>Drawing the control when selected.</summary>
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [EditorBrowsable(EditorBrowsableState.Never)]
         public Color SelectedColor { get; set; } = Color.LightPink;
 
@@ -109,7 +110,7 @@ namespace Ephemera.MidiLib
         public bool Selected
         {
             get { return _selected; }
-            set { _selected = value; BackColor = _selected ? SelectedColor : BackColor;  }
+            set { _selected = value; BackColor = _selected ? SelectedColor : DefaultBackColor; }
         }
         bool _selected = false;
         #endregion
@@ -133,8 +134,8 @@ namespace Ephemera.MidiLib
 
             // Create the controls per the config.
             const int HT1 = 24; // first row
-            const int HT2 = 42; // second row
-            const int SM_SZ = 20;
+            const int HT2 = 30; // second row
+            const int SM_SZ = 14;
             const int PAD = 4;
 
             // Volume slider.
@@ -146,6 +147,7 @@ namespace Ephemera.MidiLib
             sldVolume.Location = new(PAD, PAD + HT1);
             sldVolume.Size = new(80, HT2);
             sldVolume.Label = "volume";
+            sldVolume.BackColor = _bgo;
             sldVolume.ValueChanged += SldVolume_ValueChanged;
             Controls.Add(sldVolume);
 
@@ -155,12 +157,14 @@ namespace Ephemera.MidiLib
                 lblSolo.Location = new(sldVolume.Right + PAD, sldVolume.Top);
                 lblSolo.Size = new(SM_SZ, SM_SZ);
                 lblSolo.Text = "S";
+                lblSolo.BackColor = _bgo;
                 lblSolo.Click += SoloMute_Click;
                 Controls.Add(lblSolo);
 
-                lblMute.Location = new(sldVolume.Right + PAD, sldVolume.Top + SM_SZ + 2);
+                lblMute.Location = new(lblSolo.Left, lblSolo.Bottom + 2);
                 lblMute.Size = new(SM_SZ, SM_SZ);
                 lblMute.Text = "M";
+                lblMute.BackColor = _bgo;
                 lblMute.Click += SoloMute_Click;
                 Controls.Add(lblMute);
             }
@@ -170,7 +174,8 @@ namespace Ephemera.MidiLib
             lblInfo.BorderStyle = BorderStyle.FixedSingle;
             lblInfo.AutoEllipsis = true;
             lblInfo.Location = new(PAD, PAD);
-            lblInfo.Size = new(lblSolo.Right, HT1 - PAD);
+            lblInfo.Size = new(lblSolo.Right - PAD, HT1 - PAD);
+            lblInfo.BackColor = _bgo;
             lblInfo.Click += ChannelInfo_Click;
             Controls.Add(lblInfo);
 
@@ -265,13 +270,13 @@ namespace Ephemera.MidiLib
             {
                 // Multiselect
                 Selected = !Selected;
-                SelectionChange?.Invoke(this, new() { MultiSelect = true });
+                SelectChange?.Invoke(this, new() { MultiSelect = true });
             }
             else
             {
                 // Single select
                 Selected = !Selected;
-                SelectionChange?.Invoke(this, new() { MultiSelect = false });
+                SelectChange?.Invoke(this, new() { MultiSelect = false });
             }
 
             base.OnMouseClick(e);
