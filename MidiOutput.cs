@@ -53,8 +53,7 @@ namespace Ephemera.MidiLib
         /// <param name="name"></param>
         public MidiOutput(IOutputDevice device, int midiChannel, string name)
         {
-            if ((midiChannel is not MidiDefs.ALL_CHANNEL) && (midiChannel is < MidiDefs.MIN_CHANNEL or > MidiDefs.MAX_CHANNEL))
-                { throw new ArgumentOutOfRangeException($"midiChannel:{(midiChannel)}"); }
+            if (midiChannel is < MidiDefs.MIN_CHANNEL or > MidiDefs.MAX_CHANNEL) { throw new ArgumentOutOfRangeException($"midiChannel:{(midiChannel)}"); }
 
             _device = device;
             MidiChannel = midiChannel;
@@ -79,7 +78,6 @@ namespace Ephemera.MidiLib
         /// <param name="evt"></param>
         public void Send(BaseEvent evt)
         {
-            // TODO use patterns
             if ((evt is null) ||
                 (evt is NoteOn && !EnableSound) ||
                 (evt is NoteOff && !EnableSound) ||
@@ -87,19 +85,13 @@ namespace Ephemera.MidiLib
             {
                 // ignore
             }
-            else if (evt is Patch)
+            else if (evt is Patch pe)
             {
-                var pe = evt as Patch;
-                CurrentPatch = pe?.Id;
+                CurrentPatch = pe.Id;
                 _device.Send(pe);
             }
-            else
+            else // as is
             {
-                // Maybe fix midi channel number.
-                if (MidiChannel is not MidiDefs.ALL_CHANNEL)
-                {
-                    evt.MidiChannel = MidiChannel;
-                }
                 _device.Send(evt);
             }
         }
@@ -109,17 +101,7 @@ namespace Ephemera.MidiLib
         /// </summary>
         public void Kill()
         {
-            if (MidiChannel is MidiDefs.ALL_CHANNEL)
-            {
-                for (int i = MidiDefs.MIN_CHANNEL; i < MidiDefs.MAX_CHANNEL; i++)
-                {
-                    Send(new Controller(i, MidiDefs.ControllerId.AllNotesOff, 0));
-                }
-            }
-            else
-            {
-                Send(new Controller(MidiChannel, MidiDefs.ControllerId.AllNotesOff, 0));
-            }
+            Send(new Controller(MidiChannel, MidiDefs.ControllerId.AllNotesOff, 0));
         }
         #endregion
     }

@@ -111,7 +111,7 @@ namespace Ephemera.MidiLib.Test
                 Tell(ERROR, ex.Message);
             }
 
-            MM.UpdateState();
+            MM.UpdateSoloMute();
 
             Tell(INFO, $">>> OnLoad done.");
             Tell(INFO, string.Join(Environment.NewLine, MidiDefs.GenUserDeviceInfo()));

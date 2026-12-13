@@ -80,7 +80,7 @@ namespace Ephemera.MidiLib
             //var cc = sender as ChannelControl;
             //var _ = GetMidiOutput(cc!) ?? throw new MidiLibException($"Invalid midiChannel");
 
-            UpdateState();
+            UpdateSoloMute();
         }
 
         /// <summary>
@@ -109,8 +109,7 @@ namespace Ephemera.MidiLib
         {
             // Check args.
             if (string.IsNullOrEmpty(deviceName)) { throw new ArgumentException("Invalid deviceName"); }
-            if ((midiChannel is not MidiDefs.ALL_CHANNEL) && (midiChannel is < MidiDefs.MIN_CHANNEL or > MidiDefs.MAX_CHANNEL))
-                { throw new ArgumentOutOfRangeException($"midiChannel:{(midiChannel)}"); }
+            if (midiChannel is < MidiDefs.MIN_CHANNEL or > MidiDefs.MAX_CHANNEL) { throw new ArgumentOutOfRangeException($"midiChannel:{(midiChannel)}"); }
 
             var outdev = GetOutputDevice(deviceName) ?? throw new MidiLibException($"Invalid output device [{deviceName}]");
 
@@ -306,7 +305,7 @@ namespace Ephemera.MidiLib
         /// <summary>
         /// Handles solo/mute across all channels.
         /// </summary>
-        public void UpdateState()
+        public void UpdateSoloMute()
         {
             // Update all channels.
             bool anySolo = _midiOutputs.Where(c => c.ctrl is not null && c.ctrl.State == ChannelState.Solo).Any();
@@ -386,12 +385,12 @@ namespace Ephemera.MidiLib
             _midiOutputs.ForEach(o =>
             {
                 o.mout.VolumeDelta = o.ctrl is null ? 1.0 : o.ctrl.Volume;
-                o.mout.Selected = o.ctrl is null ? false : o.ctrl.Selected;
+                o.mout.Selected = o.ctrl is not null && o.ctrl.Selected;
             });
 
-            foreach (var op in _midiOutputs)
+            foreach (var (mout, ctrl) in _midiOutputs)
             {
-                yield return op.mout;
+                yield return mout;
             }
         }
         #endregion

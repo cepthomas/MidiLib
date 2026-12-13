@@ -18,9 +18,6 @@ namespace Ephemera.MidiLib
         /// <summary>Per device.</summary>
         public const int MIN_CHANNEL = 1;
 
-        /// <summary>Doesn't have a specific channel.</summary>
-        public const int ALL_CHANNEL = 0xFF;
-
         /// <summary>The normal drum channel.</summary>
         public const int DEFAULT_DRUM_CHANNEL = 10;
         #endregion
