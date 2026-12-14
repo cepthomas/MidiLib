@@ -125,10 +125,11 @@ namespace Ephemera.MidiLib.Test
         /// <param name="disposing"></param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components is not null))
+            if (disposing)
             {
                 MM.Dispose();
-                components.Dispose();
+                components?.Dispose();
+                components = null;
             }
 
             base.Dispose(disposing);

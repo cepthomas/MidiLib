@@ -68,6 +68,7 @@ namespace Ephemera.MidiLib
         {
             _midiIn?.Stop();
             _midiIn?.Dispose();
+            _midiIn = null;
         }
         #endregion
 
@@ -174,8 +175,8 @@ namespace Ephemera.MidiLib
         /// </summary>
         public void Dispose()
         {
-            // Resources.
             _midiOut?.Dispose();
+            _midiOut = null;
         }
         #endregion
 
