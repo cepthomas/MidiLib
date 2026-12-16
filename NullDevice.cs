@@ -2,115 +2,113 @@ using System;
 using System.Collections.Generic;
 using Ephemera.NBagOfTricks;
 
+namespace Ephemera.MidiLib;
 
-namespace Ephemera.MidiLib
+//----------------------------------------------------------------
+public class NullInputDevice : IInputDevice
 {
-    //----------------------------------------------------------------
-    public class NullInputDevice : IInputDevice
+    /// <inheritdoc />
+    /// Uses 'nullin:{name}' for DeviceName.
+    public string DeviceName { get; } = "Invalid";
+
+    /// <inheritdoc />
+    public bool Valid { get; set; } = false;
+
+    /// <inheritdoc />
+    public bool CaptureEnable { get; set; } = true;
+
+    /// <inheritdoc />
+    public int Id { get; init; }
+
+    /// <inheritdoc />
+    public event EventHandler<BaseEvent>? MessageReceived;
+
+    /// <summary>For test use.</summary>
+    public List<BaseEvent> EventsToSend = [];
+
+    #region Lifecycle
+    /// <summary>
+    /// Normal constructor.
+    /// </summary>
+    /// <param name="deviceName">Client must supply name of device.</param>
+    public NullInputDevice(string deviceName)
     {
-        /// <inheritdoc />
-        /// Uses 'nullin:{name}' for DeviceName.
-        public string DeviceName { get; } = "Invalid";
-
-        /// <inheritdoc />
-        public bool Valid { get; set; } = false;
-
-        /// <inheritdoc />
-        public bool CaptureEnable { get; set; } = true;
-
-        /// <inheritdoc />
-        public int Id { get; init; }
-
-        /// <inheritdoc />
-        public event EventHandler<BaseEvent>? MessageReceived;
-
-        /// <summary>For test use.</summary>
-        public List<BaseEvent> EventsToSend = [];
-
-        #region Lifecycle
-        /// <summary>
-        /// Normal constructor.
-        /// </summary>
-        /// <param name="deviceName">Client must supply name of device.</param>
-        public NullInputDevice(string deviceName)
+        var parts = deviceName.SplitByToken(":");
+        if (parts.Count == 2)
         {
-            var parts = deviceName.SplitByToken(":");
-            if (parts.Count == 2)
+            if (parts[0] == "nullin" && !string.IsNullOrEmpty(parts[1]))
             {
-                if (parts[0] == "nullin" && !string.IsNullOrEmpty(parts[1]))
-                {
-                    DeviceName = deviceName;
-                    Valid = true;
-                }
+                DeviceName = deviceName;
+                Valid = true;
             }
-
-            if (!Valid)
-            {
-                throw new ArgumentException($"Invalid device name [{deviceName}]");
-            }
-
-            MessageReceived?.Invoke(this, new BaseEvent());
         }
 
-        public void Dispose()
+        if (!Valid)
         {
+            throw new ArgumentException($"Invalid device name [{deviceName}]");
         }
-        #endregion
+
+        MessageReceived?.Invoke(this, new BaseEvent());
     }
 
-    //----------------------------------------------------------------
-    public class NullOutputDevice : IOutputDevice
+    public void Dispose()
     {
-        /// <inheritdoc />
-        /// Uses 'nullout:{name}' for DeviceName.
-        public string DeviceName { get; } = "Invalid";
+    }
+    #endregion
+}
 
-        /// <inheritdoc />
-        public bool Valid { get; set; } = false;
+//----------------------------------------------------------------
+public class NullOutputDevice : IOutputDevice
+{
+    /// <inheritdoc />
+    /// Uses 'nullout:{name}' for DeviceName.
+    public string DeviceName { get; } = "Invalid";
 
-        /// <inheritdoc />
-        public int Id { get; init; }
+    /// <inheritdoc />
+    public bool Valid { get; set; } = false;
 
-        /// <inheritdoc />
-        public event EventHandler<BaseEvent>? MessageSent;
+    /// <inheritdoc />
+    public int Id { get; init; }
 
-        /// <summary>For test use.</summary>
-        public List<BaseEvent> CollectedEvents = [];
+    /// <inheritdoc />
+    public event EventHandler<BaseEvent>? MessageSent;
 
-        #region Lifecycle
-        /// <summary>
-        /// Normal constructor. OK to throw in here.
-        /// </summary>
-        /// <param name="deviceName">Client must supply name of device.</param>
-        public NullOutputDevice(string deviceName)
+    /// <summary>For test use.</summary>
+    public List<BaseEvent> CollectedEvents = [];
+
+    #region Lifecycle
+    /// <summary>
+    /// Normal constructor. OK to throw in here.
+    /// </summary>
+    /// <param name="deviceName">Client must supply name of device.</param>
+    public NullOutputDevice(string deviceName)
+    {
+        var parts = deviceName.SplitByToken(":");
+        if (parts.Count == 2)
         {
-            var parts = deviceName.SplitByToken(":");
-            if (parts.Count == 2)
+            if (parts[0] == "nullout" && !string.IsNullOrEmpty(parts[1]))
             {
-                if (parts[0] == "nullout" && !string.IsNullOrEmpty(parts[1]))
-                {
-                    DeviceName = deviceName;
-                    Valid = true;
-                }
-            }
-
-            if (!Valid)
-            {
-                throw new ArgumentException($"Invalid device name [{deviceName}]");
+                DeviceName = deviceName;
+                Valid = true;
             }
         }
 
-        public void Dispose()
+        if (!Valid)
         {
+            throw new ArgumentException($"Invalid device name [{deviceName}]");
         }
-        #endregion
+    }
 
-        /// <inheritdoc />
-        public void Send(BaseEvent evt)
-        {
-            MessageSent?.Invoke(this, evt);
+    public void Dispose()
+    {
+    }
+    #endregion
 
-            CollectedEvents.Add(evt);        
-        }
+    /// <inheritdoc />
+    public void Send(BaseEvent evt)
+    {
+        MessageSent?.Invoke(this, evt);
+
+        CollectedEvents.Add(evt);        
     }
 }

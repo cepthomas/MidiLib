@@ -7,64 +7,62 @@ using System.ComponentModel;
 using System.Windows.Forms.Design;
 using Ephemera.NBagOfTricks;
 
+namespace Ephemera.MidiLib;
 
-namespace Ephemera.MidiLib
+/// <summary>Select a midi channel from a range.</summary>
+public class MidiChannelTypeEditor : UITypeEditor
 {
-    /// <summary>Select a midi channel from a range.</summary>
-    public class MidiChannelTypeEditor : UITypeEditor
+    public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
-        public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
-        {
-            if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service ||
-                context is null || context.Instance is null) { return null; }
+        if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service ||
+            context is null || context.Instance is null) { return null; }
 
-            var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
-            Enumerable.Range(1, MidiDefs.MAX_CHANNEL).ForEach(v => lb.Items.Add(v.ToString()));
-            lb.Click += (_, __) => _service.CloseDropDown();
-            _service.DropDownControl(lb);
+        var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
+        Enumerable.Range(1, MidiDefs.MAX_CHANNEL).ForEach(v => lb.Items.Add(v.ToString()));
+        lb.Click += (_, __) => _service.CloseDropDown();
+        _service.DropDownControl(lb);
 
-            return lb.SelectedItem is null ? value : int.Parse((string)lb.SelectedItem);
-        }
-
-        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) { return UITypeEditorEditStyle.DropDown; }
+        return lb.SelectedItem is null ? value : int.Parse((string)lb.SelectedItem);
     }
 
-    /// <summary>Select one from available devices.</summary>
-    public class MidiOutputDeviceTypeEditor : UITypeEditor
+    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) { return UITypeEditorEditStyle.DropDown; }
+}
+
+/// <summary>Select one from available devices.</summary>
+public class MidiOutputDeviceTypeEditor : UITypeEditor
+{
+    public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
-        public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
-        {
-            if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service ||
-                context is null || context.Instance is null) { return null; }
+        if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service ||
+            context is null || context.Instance is null) { return null; }
 
-            var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
-            MidiOutputDevice.GetAvailableDevices().ForEach(v => lb.Items.Add(v));
-            lb.Click += (_, __) => _service.CloseDropDown();
-            _service.DropDownControl(lb);
+        var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
+        MidiOutputDevice.GetAvailableDevices().ForEach(v => lb.Items.Add(v));
+        lb.Click += (_, __) => _service.CloseDropDown();
+        _service.DropDownControl(lb);
 
-            return lb.SelectedItem is null ? value : lb.SelectedItem;
-        }
-
-        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) { return UITypeEditorEditStyle.DropDown; }
+        return lb.SelectedItem is null ? value : lb.SelectedItem;
     }
 
+    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) { return UITypeEditorEditStyle.DropDown; }
+}
 
-    /// <summary>Select one from available devices.</summary>
-    public class MidiInputDeviceTypeEditor : UITypeEditor
+
+/// <summary>Select one from available devices.</summary>
+public class MidiInputDeviceTypeEditor : UITypeEditor
+{
+    public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
     {
-        public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
-        {
-            if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service ||
-                context is null || context.Instance is null) { return null; }
+        if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service ||
+            context is null || context.Instance is null) { return null; }
 
-            var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
-            MidiInputDevice.GetAvailableDevices().ForEach(v => lb.Items.Add(v));
-            lb.Click += (_, __) => _service.CloseDropDown();
-            _service.DropDownControl(lb);
+        var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
+        MidiInputDevice.GetAvailableDevices().ForEach(v => lb.Items.Add(v));
+        lb.Click += (_, __) => _service.CloseDropDown();
+        _service.DropDownControl(lb);
 
-            return lb.SelectedItem is null ? value : lb.SelectedItem;
-        }
-
-        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) { return UITypeEditorEditStyle.DropDown; }
+        return lb.SelectedItem is null ? value : lb.SelectedItem;
     }
+
+    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) { return UITypeEditorEditStyle.DropDown; }
 }
